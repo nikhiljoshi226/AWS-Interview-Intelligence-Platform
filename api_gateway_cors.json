@@ -1,0 +1,11 @@
+{
+  "_comment": "API Gateway HTTP API (v2) CORS configuration — apply to your API in the AWS Console or via CLI",
+  "CorsConfiguration": {
+    "AllowOrigins": ["*"],
+    "AllowMethods": ["POST", "OPTIONS"],
+    "AllowHeaders": ["Content-Type", "X-Amz-Date", "Authorization", "X-Api-Key"],
+    "ExposeHeaders": [],
+    "MaxAge": 300
+  },
+  "cli_command": "aws apigatewayv2 update-api --api-id <YOUR_API_ID> --cors-configuration AllowOrigins='[\"*\"]',AllowMethods='[\"POST\",\"OPTIONS\"]',AllowHeaders='[\"*\"]'"
+}

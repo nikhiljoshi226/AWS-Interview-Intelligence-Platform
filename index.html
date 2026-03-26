@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aggie Interview Intelligence</title>
+  <meta name="description" content="AI-powered interview briefing tool powered by Amazon Bedrock." />
+
+  <style>
+    :root{
+      --bg0:#070606;
+      --bg1:#0c0a0a;
+      --card:#0f0c0c;
+      --card2:#120d0d;
+      --gold:#c9a24d;
+      --gold2:#a9832b;
+      --text:#f0ece6;
+      --muted:#c7c0b7;
+      --line: rgba(201,162,77,0.18);
+      --shadow: 0 20px 60px rgba(0,0,0,.55);
+      --radius: 18px;
+      --radius2: 14px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 500px at 20% 10%, rgba(120, 25, 20, .35), transparent 70%),
+        radial-gradient(900px 500px at 80% 0%, rgba(60, 15, 10, .25), transparent 55%),
+        radial-gradient(900px 700px at 50% 110%, rgba(201,162,77,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      min-height:100vh;
+    }
+
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 20px 64px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      border:1px solid var(--line);
+      color:var(--gold);
+      padding:8px 14px;
+      border-radius:999px;
+      background: rgba(201,162,77,.06);
+      letter-spacing:.08em;
+      font-weight:600;
+      font-size:12px;
+      text-transform:uppercase;
+    }
+
+    .title{
+      margin: 18px 0 8px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 64px;
+      line-height: 1.05;
+      font-weight: 800;
+    }
+    .title .gold{ color: var(--gold); }
+
+    .subtitle{
+      margin: 0 0 34px;
+      color: var(--muted);
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .panelHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom:1px solid var(--line);
+      margin-bottom: 18px;
+    }
+
+    .panelHead .kicker{
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      font-size: 12px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px){
+      .title{ font-size: 44px; }
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    label{
+      display:block;
+      font-weight: 650;
+      margin: 10px 0 8px;
+      color: rgba(240,236,230,.92);
+    }
+
+    input, textarea{
+      width:100%;
+      padding: 14px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(201,162,77,.22);
+      background: rgba(0,0,0,.35);
+      color: var(--text);
+      outline: none;
+      font-size: 15px;
+    }
+    textarea{ resize: vertical; min-height: 86px; }
+
+    input::placeholder, textarea::placeholder{ color: rgba(199,192,183,.55); }
+
+    .hint{
+      margin-top: 8px;
+      color: rgba(199,192,183,.75);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .btnRow{
+      display:flex;
+      align-items:center;
+      gap: 14px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button{
+      border: 0;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-weight: 800;
+      letter-spacing:.02em;
+      background: linear-gradient(180deg, #7a0b0b, #4a0404);
+      color: #f3e5c0;
+      border: 1px solid rgba(201,162,77,.22);
+      box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    }
+    button:disabled{
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .status{
+      font-size: 13px;
+      color: rgba(199,192,183,.85);
+    }
+    .status.ok{ color: #5ee08d; }
+    .status.err{ color: #ff6b6b; }
+
+    .resultWrap{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .card{
+      background: rgba(0,0,0,.22);
+      border:1px solid var(--line);
+      border-radius: var(--radius2);
+      padding: 18px;
+    }
+
+    .card h3{
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing:.01em;
+    }
+
+    .sectionTitle{
+      color: var(--gold);
+      font-weight: 800;
+      margin: 18px 0 8px;
+      letter-spacing:.04em;
+    }
+
+    .pillRow{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .pill{
+      border:1px solid rgba(201,162,77,.22);
+      background: rgba(201,162,77,.06);
+      color: rgba(240,236,230,.92);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+    }
+
+    ul{
+      margin: 10px 0 0 18px;
+      color: rgba(240,236,230,.9);
+      line-height: 1.55;
+    }
+
+    .muted{
+      color: rgba(199,192,183,.78);
+      line-height: 1.6;
+    }
+
+    details{
+      margin-top: 12px;
+    }
+    summary{
+      cursor:pointer;
+      user-select:none;
+      color: rgba(199,192,183,.9);
+    }
+    pre{
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(201,162,77,.18);
+      background: rgba(0,0,0,.35);
+      color: rgba(240,236,230,.95);
+      overflow:auto;
+      max-height: 520px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    footer{
+      margin-top: 34px;
+      text-align:center;
+      color: rgba(199,192,183,.55);
+      font-size: 12px;
+      letter-spacing:.06em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge">POWERED BY AMAZON BEDROCK</div>
+
+    <div class="title">Aggie Interview <span class="gold">Intelligence</span></div>
+    <div class="subtitle">
+      AI-powered briefing tool — enter a company and context to generate targeted interview insights.
+    </div>
+
+    <div class="panel">
+      <div class="panelHead">
+        <div class="kicker">Generate Brief</div>
+        <div class="hint" id="apiLine"></div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="companyName">Company Name</label>
+          <input id="companyName" placeholder="e.g. Walmart, Google, Amazon" />
+        </div>
+
+        <div>
+          <label for="additionalContext">Additional Context</label>
+          <input id="additionalContext" placeholder="e.g. Focus on ML and leadership roles" />
+        </div>
+      </div>
+
+      <div class="btnRow">
+        <button id="runBtn">Generate Intelligence Brief →</button>
+        <div id="status" class="status"></div>
+      </div>
+
+      <div class="hint">
+        If fetch fails, fix API Gateway CORS: <b>Origin=*</b> <b>Headers=*</b> <b>Methods=POST,OPTIONS</b>
+      </div>
+    </div>
+
+    <div class="resultWrap">
+      <div class="card">
+        <h3>Interviewer Brief</h3>
+
+        <div id="msg" class="muted"></div>
+
+        <div class="pillRow" id="metaPills" style="display:none;"></div>
+
+        <div id="briefRender"></div>
+
+        <details>
+          <summary>Show raw JSON</summary>
+          <pre id="rawJson">{}</pre>
+        </details>
+      </div>
+    </div>
+
+    <footer>AGGIE INTERVIEW INTELLIGENCE • TEXAS A&M • BUILT ON AWS BEDROCK</footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

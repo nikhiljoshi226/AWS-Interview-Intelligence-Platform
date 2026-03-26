@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+*.whl
+venv/
+.venv/
+env/
+.env
+
+# Lambda build artifacts
+/tmp/aggie-lambda-build/
+/tmp/aggie-lambda.zip
+*.zip
+
+# AWS credentials / secrets — NEVER commit these
+.env
+.env.*
+!.env.example
+aws_credentials
+*.pem
+*.key
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Test outputs
+*.log
+test_output/
+coverage/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Node (if any tooling is added later)
+node_modules/
+npm-debug.log*
